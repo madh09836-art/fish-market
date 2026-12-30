@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سوق السمك - المنيو الإلكتروني</title>
+    <style>
+        body { font-family: Tahoma, Arial, sans-serif; background-color: #f3f4f6; margin: 0; padding: 0; color: #1f2937; }
+        .header { background-color: #1e3a8a; color: white; text-align: center; padding: 25px 15px; }
+        .header h1 { margin: 0; font-size: 26px; }
+        .header p { margin: 8px 0 0; font-size: 14px; color: #dbeafe; }
+        .container { max-width: 600px; margin: 20px auto; padding: 0 15px; }
+        .card { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; }
+        .info { flex: 1; padding-left: 10px; }
+        .info h3 { margin: 0 0 6px; font-size: 18px; color: #111827; }
+        .info p { margin: 0 0 8px; font-size: 13px; color: #6b7280; }
+        .price { font-weight: bold; color: #16a34a; font-size: 16px; }
+        .btn-add { background-color: #1e40af; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: bold; }
+        .btn-add:active { transform: scale(0.96); }
+        .cart-box { background: white; border-radius: 12px; padding: 18px; margin-top: 25px; border-top: 4px solid #16a34a; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .cart-box h2 { margin: 0 0 12px; font-size: 20px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+        .btn-del { background: #ef4444; color: white; border: none; border-radius: 5px; padding: 3px 8px; cursor: pointer; font-size: 12px; }
+        .total { font-size: 19px; font-weight: bold; margin: 15px 0; }
+        input { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+        .btn-whatsapp { width: 100%; background-color: #16a34a; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🐟 سوق السمك</h1>
+    <p>نموذج تجريبي: اطلب سمكك طازج ومشوي أو مقلي ويوصلك لحد البيت!</p>
+</div>
+
+<div class="container">
+    <div id="menu"></div>
+
+    <div class="cart-box">
+        <h2>🛒 سلة طلباتك</h2>
+        <div id="cart-items"><p style="color:#6b7280; font-size:14px;">السلة فارغة حالياً.. اختر منتجاتك من الأعلى</p></div>
+        <div class="total">الإجمالي: <span id="total-price">0</span> جنيه</div>
+        <input type="text" id="cust-name" placeholder="اكتب اسمك هنا...">
+        <input type="text" id="cust-address" placeholder="العنوان بالتفصيل (أو استلام من المحل)...">
+        <button class="btn-whatsapp" onclick="sendWhatsApp()">إرسال الطلب على واتساب 🚀</button>
+    </div>
+</div>
+
+<script>
+    const phone = "201000000000"; // حط رقم واتسابك هنا بدل الأصفار
+
+    const products = [
+        { id: 1, name: "كيلو بلطي مشوي بالردة", desc: "سمك بلطي طازج مشوي بالردة مع الدقة والسلطة", price: 110 },
+        { id: 2, name: "كيلو بوري سنجاري بالخلطة", desc: "بوري مفتوح سنجاري بالخلطة والخضار والليمون", price: 160 },
+        { id: 3, name: "كيلو جمبري وسط مقلي", desc: "جمبري طازج متبل ومقلي مقرمش", price: 280 },
+        { id: 4, name: "وجبة أرز صيادية وسلطات", desc: "أرز صيادية بالبصل مع السلطة الخضراء والطحينة", price: 35 }
+    ];
+
+    let cart = [];
+
+    function renderMenu() {
+        const menuDiv = document.getElementById("menu");
+        menuDiv.innerHTML = products.map(p => `
+            <div class="card">
+                <div class="info">
+                    <h3>${p.name}</h3>
+                    <p>${p.desc}</p>
+                    <div class="price">${p.price} جنيه</div>
+                </div>
+                <button class="btn-add" onclick="addToCart(${p.id})">+ أضف للسلة</button>
+            </div>
+        `).join("");
+    }
+
+    function addToCart(id) {
+        const item = products.find(p => p.id === id);
+        const existing = cart.find(c => c.id === id);
+        if (existing) { existing.qty++; } else { cart.push({ ...item, qty: 1 }); }
+        renderCart();
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(c => c.id !== id);
+        renderCart();
+    }
+
+    function renderCart() {
+        const cartDiv = document.getElementById("cart-items");
+        const totalSpan = document.getElementById("total-price");
+        if (cart.length === 0) {
+            cartDiv.innerHTML = '<p style="color:#6b7280; font-size:14px;">السلة فارغة حالياً.. اختر منتجاتك من الأعلى</p>';
+            totalSpan.innerText = "0";
+            return;
+        }
+        let total = 0;
+        cartDiv.innerHTML = cart.map(c => {
+            total += c.price * c.qty;
+            return `<div class="cart-item">
+                <span>${c.name} (×${c.qty}) - ${c.price * c.qty} ج</span>
+                <button class="btn-del" onclick="removeFromCart(${c.id})">حذف</button>
+            </div>`;
+        }).join("");
+        totalSpan.innerText = total;
+    }
+
+    function sendWhatsApp() {
+        if (cart.length === 0) { alert("من فضلك اختر صنف واحد على الأقل!"); return; }
+        const name = document.getElementById("cust-name").value || "عميل";
+        const address = document.getElementById("cust-address").value || "غير محدد";
+        let msg = `*طلب جديد من منيو سوق السمك (نموذج تجريبي)* 🐟\n\n`;
+        let total = 0;
+        cart.forEach(c => {
+            msg += `- ${c.name} (الكمية: ${c.qty}) = ${c.price * c.qty} جنيه\n`;
+            total += c.price * c.qty;
+        });
+        msg += `\n*الإجمالي:* ${total} جنيه\n*الاسم:* ${name}\n*العنوان:* ${address}`;
+        window.open(`https://wa.me/201556440274?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    renderMenu();
+</script>
+</body>
+</html>
